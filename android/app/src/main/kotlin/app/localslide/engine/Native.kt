@@ -16,5 +16,9 @@ object Native {
     @JvmStatic external fun llmCancel(h: Long)
     @JvmStatic external fun llmClose(h: Long)
 
+    @JvmStatic external fun wmOpen(model: ByteArray, threads: Int): Long
+    @JvmStatic external fun wmRun(h: Long, mag: FloatArray, bins: Int, frames: Int): FloatArray
+    @JvmStatic external fun wmClose(h: Long)
+
     fun interface Progress { fun piece(text: String): Boolean }
 }

@@ -19,7 +19,16 @@ class AndroidPlatform(private val ctx: Context) : Platform {
         val m = ActivityManager.MemoryInfo(); (ctx.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager).getMemoryInfo(m)
         return Math.round(m.totalMem / 1e8) / 10.0
     }
-    private val threads get() = Runtime.getRuntime().availableProcessors().coerceIn(2, 6)
+    /** Model threads go on the performance cores only: on big.LITTLE phones the slow cores hold every step back. */
+    private val threads by lazy { performanceCores() }
+
+    private fun performanceCores(): Int {
+        val n = Runtime.getRuntime().availableProcessors()
+        val freqs = (0 until n).mapNotNull { File("/sys/devices/system/cpu/cpu$it/cpufreq/cpuinfo_max_freq").takeIf { f -> f.canRead() }?.readText()?.trim()?.toLongOrNull() }
+        if (freqs.size != n || freqs.isEmpty()) return (n / 2).coerceIn(2, 4)
+        val top = freqs.max()
+        return freqs.count { it >= top * 0.75 }.coerceIn(2, 6)
+    }
 
     // ---------- media ----------
 
@@ -166,6 +175,13 @@ class AndroidPlatform(private val ctx: Context) : Platform {
             at = end
         }
         return out.toString().trim()
+    }
+
+    /** Small (9 MB) and needed for every clip, so it stays loaded. */
+    private val wm by lazy { Native.wmOpen(ctx.assets.open("perth_encoder.onnx").use { it.readBytes() }, minOf(threads, 4)) }
+
+    override fun watermarkEncoder() = app.localslide.core.Watermark.Encoder { mag, frames ->
+        Native.wmRun(wm, mag, app.localslide.core.Watermark.BINS, frames)
     }
 
     @Synchronized override fun releaseHelpers() {

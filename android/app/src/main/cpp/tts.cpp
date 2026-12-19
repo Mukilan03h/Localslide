@@ -222,7 +222,7 @@ std::vector<float> Tts::say(const std::vector<int64_t>& ids_in, const TtsOptions
     // speech tokens -> audio
     std::vector<int64_t> sp(p->prompt.i);
     size_t end = gen.size() - (gen.back() == STOP ? 1 : 0);
-    sp.insert(sp.end(), gen.begin() + 1, gen.begin() + end);
+    for (size_t k = 1; k < end; k++) if (gen[k] < START) sp.push_back(gen[k]);  // speech codes only, as upstream
     for (int k = 0; k < 3; k++) sp.push_back(SILENCE);
     if (sp.size() <= p->prompt.i.size() + 3) throw std::runtime_error("The voice model produced no speech.");
 

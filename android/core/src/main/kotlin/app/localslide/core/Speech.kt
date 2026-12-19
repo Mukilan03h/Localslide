@@ -56,8 +56,12 @@ object Narrate {
             if (b == null || (ok && !b.ok) || (ok == b.ok && score > bestScore)) { best = Take(a, err, m, ok); bestScore = score }
             if (best!!.ok && k + 1 >= takes) break
         }
-        return best ?: throw UserError("No usable audio was produced for: " + text.take(80))
+        val b = best ?: throw UserError("No usable audio was produced for: " + text.take(80))
+        return Take(mark(b.a), b.err, b.match, b.ok)
     }
+
+    /** Adds the PerTh watermark (24 kHz audio) when the platform provides it. */
+    fun mark(a: FloatArray): FloatArray = Home.platform.watermarkEncoder()?.let { Watermark.apply(a, 24000, it) } ?: a
 
     class Clip(val a: FloatArray, val wordErrors: Double, val match: Double, val ok: Boolean)
 

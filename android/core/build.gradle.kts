@@ -9,6 +9,7 @@ kotlin { compilerOptions { jvmTarget.set(JvmTarget.JVM_17) } }
 dependencies {
     api("org.nanohttpd:nanohttpd:2.3.1")
     testImplementation("org.jetbrains.kotlin:kotlin-test-junit:2.0.21")
+    testImplementation("com.microsoft.onnxruntime:onnxruntime:1.32.0")
 }
 
 tasks.test { maxHeapSize = "2g"; testLogging { events("passed", "failed"); showStandardStreams = true; exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL } }

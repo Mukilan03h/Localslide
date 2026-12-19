@@ -55,6 +55,8 @@ interface Platform {
     fun transcribe(a16k: FloatArray, modelDir: File): String
     fun voiceEngine(modelDir: File, variant: String): VoiceEngine
     fun writerEngine(gguf: File): WriterEngine
+    /** PerTh watermark encoder, added to every generated clip as the desktop voice model does. */
+    fun watermarkEncoder(): Watermark.Encoder? = null
     /** Free cached helper models (speaker checker, listener, cleaner). */
     fun releaseHelpers() {}
 }

@@ -40,7 +40,7 @@ set(ORT_INCLUDE ${THIRD_PARTY}/onnxruntime/headers)
 add_library(onnxruntime SHARED IMPORTED)
 set_target_properties(onnxruntime PROPERTIES IMPORTED_LOCATION ${THIRD_PARTY}/sherpa/jni/${ANDROID_ABI}/libonnxruntime.so)
 
-add_library(localslide SHARED jni.cpp tts.cpp llm.cpp)
+add_library(localslide SHARED jni.cpp tts.cpp llm.cpp wm.cpp)
 target_include_directories(localslide PRIVATE ${ORT_INCLUDE} ${LLAMA_SRC}/include ${LLAMA_SRC}/common ${LLAMA_SRC}/ggml/include)
 target_compile_options(localslide PRIVATE -O3 -Wno-deprecated-declarations)
 target_link_libraries(localslide onnxruntime llama llama-common android log)

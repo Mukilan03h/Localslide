@@ -77,4 +77,6 @@ Measured on a 4-core x86 host with the phone model files:
 - Voice likeness was .72–.78 on three test lines, with word errors of 0, 0 and .21. The .21 came from number formatting.
 - Gemma wrote schema-valid JSON at about 7.6 tokens a second.
 
+Every phone clip carries the same PerTh watermark as desktop clips. Resemble's detector confirms it, including after AAC encoding. Threads are pinned to the performance cores.
+
 MP4 export and thumbnails are left out on the phone, because they need LibreOffice. The APK has not yet been run on a physical device.

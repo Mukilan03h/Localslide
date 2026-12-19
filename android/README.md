@@ -9,6 +9,7 @@ The whole app runs on the phone. You don't need a computer, and voices never lea
 | Voice cloning | Chatterbox Turbo ONNX (q4 encoder/LM, fp16 decoder), run by a C++ loop on ONNX Runtime |
 | Script writer | Gemma 4 E2B (or Qwen) GGUF through llama.cpp, with JSON-schema grammar. Cloud endpoints (NVIDIA NIM, OpenAI-compatible) also work |
 | Noise removal, voice match, listening check | sherpa-onnx: DPDFNet, TitaNet, Whisper base.en |
+| Watermark | Resemble's PerTh watermark on every clip, as the desktop app adds. The encoder is bundled as ONNX (9 MB), and the STFT runs in Kotlin |
 | Audio | MediaCodec decodes the input and encodes the clips as AAC (m4a) |
 
 ## Requirements
@@ -20,6 +21,11 @@ The whole app runs on the phone. You don't need a computer, and voices never lea
   - Gemma: about 3.1 GB;
   - helpers: about 0.3 GB.
 - The app keeps a foreground notification while a job runs, so long narrations survive the screen turning off.
+
+## Speed choices
+
+- Voice and writer threads run on the performance cores only, picked from each core's maximum clock. On big.LITTLE phones the slow cores hold every step back.
+- The writer is Gemma 4 E2B at Q4_K_M. Reported phone results (llama.cpp-based apps on a mid-range 4+4-core phone) are about 5–7 tokens a second on CPU, so writing a whole deck takes a few minutes.
 
 ## Differences from the desktop app
 
@@ -52,6 +58,7 @@ keyPassword=...
 ## Development
 
 - `gradle :core:test` runs the backend tests on the JVM. They cover deck building, re-narration, uploaded decks, text and audio maths checked against the Python output, and the tokenizer.
+- `WatermarkTest` marks a speech clip through the bundled encoder. It checks that the STFT round trip is transparent (130 dB) and writes `core/build/watermarked.wav`. Resemble's detector reads that file as marked (1.0), and the mark survives AAC encoding. It matches the Python watermark to 62 dB SNR.
 - `gradle :core:runDev` serves the UI from `../frontend/dist` on `http://127.0.0.1:7870/__start?k=dev`. It uses test engines, so you can work on the interface without a phone.
 
 ## Security
@@ -65,5 +72,6 @@ keyPassword=...
 - **ONNX Runtime** (MIT).
 - **llama.cpp** (MIT).
 - **NanoHTTPD** (BSD-3).
+- **PerTh watermark encoder (MIT, Resemble AI):** `app/src/main/assets/perth_encoder.onnx`, exported with `tools/export_perth_encoder.py`. Check a clip with `tools/check_watermark.py`.
 - **Blank deck template:** `core/src/main/resources/localslide/blank.pptx` comes from python-pptx (MIT).
 - **Models:** each keeps its own licence, shown on the Models page.
