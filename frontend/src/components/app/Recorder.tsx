@@ -81,7 +81,7 @@ export function Recorder({ onTake, take, minSeconds = 0, idealSeconds, allowUplo
   const size = compact ? 64 : 104
 
   const body = (
-    <div className={cn('flex items-center gap-5 rounded-[14px] border bg-sheet', compact ? 'p-3' : 'p-5', rec ? 'border-transparent' : 'border-rule')}>
+    <div className={cn('flex flex-wrap items-center gap-x-5 gap-y-3 rounded-[14px] border bg-sheet', compact ? 'p-3' : 'p-5', rec ? 'border-transparent' : 'border-rule')}>
       <div className="relative grid shrink-0 place-items-center" style={{ width: size, height: size }}>
         {rec && (
           <div className="absolute inset-0">
@@ -95,7 +95,7 @@ export function Recorder({ onTake, take, minSeconds = 0, idealSeconds, allowUplo
         </button>
       </div>
 
-      <div className="min-w-0 flex-1">
+      <div className="min-w-[150px] flex-1">
         {rec ? (
           <>
             <div className="flex items-baseline justify-between gap-3">

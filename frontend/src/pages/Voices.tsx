@@ -17,7 +17,7 @@ import { useData } from '@/lib/data'
 import { useJob, useRunner } from '@/lib/jobs'
 import { Link } from '@/lib/router'
 import { useToast } from '@/lib/toast'
-import { cn } from '@/lib/utils'
+import { cn, DEVICE } from '@/lib/utils'
 
 const PASSAGE = `When the sunlight strikes raindrops in the air, they act as a prism and form a rainbow. The rainbow is a division of white light into many beautiful colours. These take the shape of a long round arch, with its path high above, and its two ends apparently beyond the horizon. Today we will look at why this happens, step by step, and what it tells us about light.`
 
@@ -86,7 +86,7 @@ function NewVoice({ onDone }: { onDone: () => void }) {
         transition="slide" indicator="numbers" contentClassName="px-4 pb-6 md:px-6">
         {/* 1 — record ---------------------------------------------- */}
         <Step title="Record" description="30–60 s">
-          <div className="grid gap-8 pt-4 lg:grid-cols-[1fr_380px]">
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-8 pt-4 lg:grid-cols-[minmax(0,1fr)_380px]">
             <div className="space-y-5">
               <div>
                 <h3 className="headline text-[28px] leading-tight">Read the passage in your teaching voice.</h3>
@@ -119,7 +119,7 @@ function NewVoice({ onDone }: { onDone: () => void }) {
                 <SegmentedControl options={LEVELS} value={level} onChange={reclean} size="sm" disabled={busy} />
               </div>
 
-              <div className="grid overflow-hidden rounded-[16px] border border-rule md:grid-cols-[260px_1fr]">
+              <div className="grid grid-cols-[minmax(0,1fr)] overflow-hidden rounded-[16px] border border-rule md:grid-cols-[260px_minmax(0,1fr)]">
                 <div className="flex flex-col justify-between bg-ink p-6 text-paper">
                   <p className="tag text-paper/50">Noise removed</p>
                   <div className="my-4 flex items-baseline gap-1 font-mono">
@@ -165,7 +165,7 @@ function NewVoice({ onDone }: { onDone: () => void }) {
 
         {/* 3 — consent ---------------------------------------------- */}
         <Step title="Consent" description="same voice, live">
-          <div className="grid gap-8 pt-4 lg:grid-cols-2">
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-8 pt-4 lg:grid-cols-2">
             <div className="space-y-4">
               <h3 className="headline text-[28px] leading-tight">Say it, so it’s yours.</h3>
               <p className="text-[14px] text-ink-2">The same person reads this sentence live. It’s checked word by word and against the sample, so nobody can clone a voice from a clip found online.</p>
@@ -181,7 +181,7 @@ function NewVoice({ onDone }: { onDone: () => void }) {
                 <input type="checkbox" className="mt-0.5 size-4 accent-[#ff4f1f]" checked={adult} onChange={(e) => setAdult(e.target.checked)} />
                 The speaker is 18 or older, agrees to this voice being copied, and is making these recordings themselves.
               </label>
-              <p className="text-[12.5px] text-mute">Stored on this computer only: who consented, when, and the recording. Deleting the voice erases it and every clip made with it.</p>
+              <p className="text-[12.5px] text-mute">Stored on this {DEVICE} only: who consented, when, and the recording. Deleting the voice erases it and every clip made with it.</p>
               <div className="flex items-center gap-3 pt-2">
                 <ClickSpark sparkColor={['#ff4f1f', '#151311']} sparkCount={10} sparkRadius={30} shape="line">
                   <button className="btn-signal btn-lg" onClick={save} disabled={!name.trim() || !consent || !adult || busy}>{busy && <Spinner />} Save voice and make samples</button>
@@ -258,7 +258,7 @@ function VoiceCard({ v, index }: { v: Voice; index: number }) {
               <button className="btn-text h-8 text-[12.5px]" onClick={regen} disabled={job?.state === 'running' || job?.state === 'queued'}><RefreshCw className="size-3.5" /> New samples</button>
               <AlertDialog
                 trigger={<button className="btn-text h-8 hover:text-bad" aria-label="Delete voice"><Trash2 className="size-4" /></button>}
-                title={`Delete “${v.name}”?`} description="The recording, consent and every narration clip made with this voice are erased from this computer. Presentations already downloaded cannot be recalled."
+                title={`Delete “${v.name}”?`} description={`The recording, consent and every narration clip made with this voice are erased from this ${DEVICE}. Presentations already downloaded cannot be recalled.`}
                 confirmLabel="Delete voice" danger
                 onConfirm={async () => { const r = await api.deleteVoice(v.name); notify('Voice deleted', `${r.clips_removed} narration clips were removed too.`, 'ok'); refresh() }}
               />

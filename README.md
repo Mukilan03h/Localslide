@@ -32,6 +32,10 @@ The browser opens at <http://127.0.0.1:7860>. On first run, download a voice mod
 
 The server listens on `127.0.0.1` only. Voices, projects and models are stored in `backend/data/`; set `LOCALSLIDE_HOME` to store them elsewhere. Endpoint keys are saved with mode 600, or read from `NVIDIA_API_KEY` / `OPENAI_API_KEY`.
 
+## Android
+
+An Android app runs everything on the phone: voice cloning, the Gemma script writer, noise removal and checks. See [android/README.md](android/README.md).
+
 ## Developing
 
 ```sh

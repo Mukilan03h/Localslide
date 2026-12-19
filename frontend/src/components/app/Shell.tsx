@@ -7,7 +7,7 @@ import PillNav from '@/components/reactbits/PillNav'
 import { useData } from '@/lib/data'
 import { useJobs } from '@/lib/jobs'
 import { navigate, usePath } from '@/lib/router'
-import { cn } from '@/lib/utils'
+import { cn, DEVICE } from '@/lib/utils'
 import { JobRun } from './JobRun'
 
 const NAV = [
@@ -49,14 +49,14 @@ export function Shell({ children }: { children: React.ReactNode }) {
       <header className="sticky top-0 z-40 border-b border-rule bg-paper/85 backdrop-blur-md">
         <div className="mx-auto flex h-16 w-full max-w-[1280px] items-center gap-4 px-5 md:px-10">
           <button onClick={() => navigate('/')} aria-label="LocalSlide home"><Logo /></button>
-          <div className="mx-auto">
+          <div className="mx-auto hidden md:block">
             <PillNav items={NAV} activeHref={current} theme="light" size="sm" surface="solid" indicator="pill" hoverEffect="glide"
               highlightColor="#151311" highlightTextColor="#f2eee5" layout="joined"
               onItemClick={(item, _i, e) => { e.preventDefault(); if (item.href) navigate(item.href) }} />
           </div>
-          <div className="flex items-center gap-2">
+          <div className="ml-auto flex items-center gap-2 md:ml-0">
             <span className="hidden items-center gap-1.5 rounded-full border border-rule px-3 py-1.5 text-[11.5px] lg:flex"
-              title={w?.sends_data ? `Slide text goes to ${w.host} to write scripts. Voices never leave this computer.` : 'Everything runs on this computer.'}>
+              title={w?.sends_data ? `Slide text goes to ${w.host} to write scripts. Voices never leave this ${DEVICE}.` : `Everything runs on this ${DEVICE}.`}>
               {w?.sends_data ? <Globe className="size-3.5 text-warn" /> : <Lock className="size-3.5 text-ok" />}
               <span className="font-mono uppercase tracking-wider text-ink-2">{w?.sends_data ? 'Writer online' : 'Fully local'}</span>
             </span>
@@ -73,10 +73,23 @@ export function Shell({ children }: { children: React.ReactNode }) {
 
       <main className="relative mx-auto w-full max-w-[1280px] flex-1 px-5 py-12 md:px-10">{children}</main>
 
-      <footer className="mt-16 overflow-hidden border-t border-rule">
-        <CurvedLoop marqueeText="Your slides ✦ Your voice ✦ Your computer ✦ " speed={0.6} curveAmount={0} interactive={false} color="rgb(21 19 17 / 0.08)" fontWeight={760} />
+      <nav aria-label="Sections" className="fixed inset-x-0 bottom-0 z-40 border-t border-rule bg-paper/92 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden">
+        <div className="grid grid-cols-5">
+          {NAV.map((n) => (
+            <button key={n.href} onClick={() => navigate(n.href)} aria-current={current === n.href ? 'page' : undefined}
+              className={cn('relative flex h-14 flex-col items-center justify-center gap-1 text-[12px] font-[560] tracking-[-0.01em] transition',
+                current === n.href ? 'text-ink' : 'text-mute')}>
+              <span className={cn('h-[3px] w-6 rounded-full transition', current === n.href ? 'bg-signal' : 'bg-transparent')} />
+              {n.label}
+            </button>
+          ))}
+        </div>
+      </nav>
+
+      <footer className="mt-16 overflow-hidden border-t border-rule pb-16 md:pb-0">
+        <CurvedLoop marqueeText={`Your slides ✦ Your voice ✦ Your ${DEVICE} ✦ `} speed={0.6} curveAmount={0} interactive={false} color="rgb(21 19 17 / 0.08)" fontWeight={760} />
         <div className="mx-auto flex max-w-[1280px] flex-wrap items-center justify-between gap-3 px-5 pb-8 font-mono text-[11px] uppercase tracking-wider text-mute md:px-10">
-          <span>LocalSlide · runs on 127.0.0.1 · voices never leave this machine</span>
+          <span>LocalSlide · runs on 127.0.0.1 · voices never leave this {DEVICE}</span>
           <span>{w?.label ?? ''}</span>
         </div>
       </footer>

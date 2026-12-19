@@ -9,13 +9,16 @@ import { api, type Model } from '@/lib/api'
 import { useData } from '@/lib/data'
 import { useJob, useRunner } from '@/lib/jobs'
 import { useToast } from '@/lib/toast'
-import { cn } from '@/lib/utils'
+import { cn, DEVICE, PHONE } from '@/lib/utils'
 
-const SIZE: Record<string, string> = { turbo: '3.0 GB', nano: '1.9 GB', gemma: '3.1 GB', qwen: '1.3 GB', checker: '0.1 GB', listener: '0.15 GB', cleaner: '11 MB' }
+const SIZE: Record<string, string> = PHONE
+  ? { turbo: '0.86 GB', turbo_hq: '1.25 GB', gemma: '3.1 GB', qwen: '1.3 GB', checker: '0.1 GB', listener: '0.16 GB', cleaner: '11 MB' }
+  : { turbo: '3.0 GB', nano: '1.9 GB', gemma: '3.1 GB', qwen: '1.3 GB', checker: '0.1 GB', listener: '0.15 GB', cleaner: '11 MB' }
 const ABOUT: Record<string, string> = {
-  turbo: 'Best voice match on a laptop CPU. Measured 0.80 likeness and 5% word errors.',
+  turbo: PHONE ? 'Chatterbox Turbo compressed for phones. Measured 0.74 likeness and 7% word errors on a test voice.' : 'Best voice match on a laptop CPU. Measured 0.80 likeness and 5% word errors.',
+  turbo_hq: 'Same model with a full-precision decoder: a little closer to your voice, 0.4 GB more to download.',
   nano: 'For slow or low-memory computers. About twice as fast, slightly less close.',
-  gemma: 'Writes slides and scripts on this computer. Phone-class model; the most accurate in our tests.',
+  gemma: `Writes slides and scripts on this ${DEVICE}. Phone-class model; the most accurate in our tests.`,
   qwen: 'Lighter writer. Quicker to download, but made more factual slips in testing.',
   checker: 'Scores every clip against your voice so a bad take is redone.',
   listener: 'Transcribes spoken topics, checks consent, and catches skipped words.',
@@ -76,7 +79,7 @@ export default function Models() {
             <div><dt className="tag">Installed</dt><dd className="text-[26px]">{installed}<span className="text-[13px] text-mute">/{status.models.length}</span></dd></div>
           </dl>
         )} />
-      {status?.ram_gb && status.ram_gb < 8 && <p className="mb-10 rounded-[12px] bg-warn-soft px-4 py-3 text-[13.5px] text-warn">This computer has under 8 GB of memory. Choose Nano and Qwen, or a cloud writer in Settings.</p>}
+      {status?.ram_gb && status.ram_gb < 8 && <p className="mb-10 rounded-[12px] bg-warn-soft px-4 py-3 text-[13.5px] text-warn">{PHONE ? 'This phone has under 8 GB of memory. Use Qwen or a cloud writer in Settings if slide writing fails.' : 'This computer has under 8 GB of memory. Choose Nano and Qwen, or a cloud writer in Settings.'}</p>}
       <div className="space-y-16">
         {groups.map(([t, d, k]) => (
           <FadeContent key={k} duration={0.6}>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.LocalSlide" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/paper</item>
+        <item name="android:statusBarColor">@color/paper</item>
+        <item name="android:navigationBarColor">@color/paper</item>
+        <item name="android:colorAccent">@color/signal</item>
+    </style>
+    <color name="paper">#F2EEE5</color>
+    <color name="ink">#151311</color>
+    <color name="signal">#FF4F1F</color>
+</resources>

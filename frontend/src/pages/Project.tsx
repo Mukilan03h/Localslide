@@ -17,7 +17,7 @@ import { useData } from '@/lib/data'
 import { useJobs, useRunner } from '@/lib/jobs'
 import { Link, navigate } from '@/lib/router'
 import { useToast } from '@/lib/toast'
-import { cn } from '@/lib/utils'
+import { cn, DEVICE, PHONE } from '@/lib/utils'
 
 const STATUS: Record<SlideStatus, { label: string; cls: string }> = {
   ready: { label: 'Narrated', cls: 'text-ok' },
@@ -29,12 +29,13 @@ const STATUS: Record<SlideStatus, { label: string; cls: string }> = {
 
 const words = (t: string) => t.trim().split(/\s+/).filter(Boolean).length
 
-function Thumb({ pid, n, v, className }: { pid: string; n: number; v?: number; className?: string }) {
+function Thumb({ pid, n, v, title, className }: { pid: string; n: number; v?: number; title?: string; className?: string }) {
   const [ok, setOk] = useState(true)
   useEffect(() => setOk(true), [v])
   return (
-    <div className={cn('relative aspect-video overflow-hidden rounded-[10px] bg-tape', className)}>
+    <div className={cn('relative aspect-video overflow-hidden rounded-[10px] bg-tape [container-type:inline-size]', className)}>
       {ok ? <img src={api.url.thumb(pid, n, v)} alt={`Slide ${n}`} className="size-full object-cover" onError={() => setOk(false)} />
+        : title ? <div className="flex size-full flex-col justify-between bg-ink p-[8%] text-paper"><span className="h-[5%] min-h-[3px] w-[18%] rounded-full bg-signal" /><span className="line-clamp-3 text-[clamp(10px,2.4cqw,22px)] font-[680] leading-tight tracking-tight">{title}</span></div>
         : <div className="grid size-full place-items-center"><Skeleton width="60%" height={8} /></div>}
     </div>
   )
@@ -108,7 +109,7 @@ export default function ProjectPage({ id }: { id: string }) {
     await flush()
     if (!voice) { notify('Choose a voice first', 'Create one on the Voices page.', 'error'); return }
     try {
-      const r = await run<any>(api.narrate(id, { voice, engine, takes, pause, pronunciations: pron, label, video, ...opts }))
+      const r = await run<any>(api.narrate(id, { voice, engine, takes, pause, pronunciations: pron, label, video: video && !PHONE, ...opts }))
       if (r?.output) notify(r.output.ok ? 'Presentation ready' : 'Ready, with warnings', r.output.ok ? 'Every check passed. Download it on the right.' : r.output.problems.join(' '), r.output.ok ? 'ok' : 'error')
       refresh()
     } catch (e: any) { notify('Narration stopped', e.message, 'error') }
@@ -133,7 +134,7 @@ export default function ProjectPage({ id }: { id: string }) {
           <AlertDialog trigger={<button className="btn-line" disabled={busy}><RefreshCw className="size-4" /> Rewrite all</button>}
             title="Rewrite every script?" description="Your edits are replaced with new AI-written scripts. Audio for changed slides will need to be made again." confirmLabel="Rewrite all" onConfirm={() => writeScripts(true)} />
           <AlertDialog trigger={<button className="btn-line btn-sq hover:text-bad" aria-label="Delete presentation"><Trash2 className="size-4" /></button>}
-            title="Delete this presentation?" description="Its scripts, audio and exported files are removed from this computer. Your original upload is not affected." confirmLabel="Delete" danger
+            title="Delete this presentation?" description={`Its scripts, audio and exported files are removed from this ${DEVICE}. Your original upload is not affected.`} confirmLabel="Delete" danger
             onConfirm={async () => { await api.deleteProject(id); await refresh(); navigate('/studio') }} />
         </div>
       </header>
@@ -151,7 +152,7 @@ export default function ProjectPage({ id }: { id: string }) {
                   {x.uid === s.uid && <span className="absolute top-3 bottom-3 -left-[3px] w-[3px] rounded-full bg-signal" />}
                   <span className="w-5 shrink-0 pt-0.5 font-mono text-[11px] text-mute">{String(x.n).padStart(2, '0')}</span>
                   <span className="min-w-0 flex-1">
-                    <Thumb pid={id} n={x.n} v={thumbV} />
+                    <Thumb pid={id} n={x.n} v={thumbV} title={x.title} />
                     <span className="mt-1.5 line-clamp-1 block text-[12.5px] leading-tight">{x.title}</span>
                     <span className={cn('mt-1 flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider', STATUS[x.status].cls)}>
                       <Lamp state={x.status} />{STATUS[x.status].label}{x.review.length > 0 && <AlertTriangle className="size-3 text-warn" />}
@@ -166,7 +167,7 @@ export default function ProjectPage({ id }: { id: string }) {
 
         {/* editor --------------------------------------------------- */}
         <section className="min-w-0 space-y-6">
-          <div className="sheet p-2"><Thumb pid={id} n={s.n} v={thumbV} className="rounded-[12px]" /></div>
+          <div className="sheet p-2"><Thumb pid={id} n={s.n} v={thumbV} title={s.title} className="rounded-[12px]" /></div>
           <div className="sheet p-6">
             <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
               <div className="min-w-0">
@@ -242,8 +243,8 @@ export default function ProjectPage({ id }: { id: string }) {
                   <div><label className="label">Pronunciations, one per line</label><textarea className="field min-h-[64px] resize-none font-mono text-[12px]" placeholder="Mukilan = Moo-ki-lan" value={pron} onChange={(e) => setPron(e.target.value)} /></div>
                   <div className="rounded-[10px] bg-paper p-3 text-ink">
                     <Switch label="“AI-generated narration” label" checked={label} onChange={(e) => setLabel(e.target.checked)} size="sm" />
-                    <div className="h-2" />
-                    <Switch label="Also make an MP4" checked={video} onChange={(e) => setVideo(e.target.checked)} size="sm" />
+                    {!PHONE && <><div className="h-2" />
+                    <Switch label="Also make an MP4" checked={video} onChange={(e) => setVideo(e.target.checked)} size="sm" /></>}
                   </div>
                 </div>
               </details>

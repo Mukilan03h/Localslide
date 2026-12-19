@@ -12,7 +12,7 @@ import { TopicCard, UploadCard } from '@/components/app/NewProject'
 import { ProjectGrid } from '@/pages/Studio'
 import { useData } from '@/lib/data'
 import { Link, navigate } from '@/lib/router'
-import { cn } from '@/lib/utils'
+import { cn, DEVICE } from '@/lib/utils'
 
 const SCRIPT = [
   'Slide 1 — Today we look at how a vaccine teaches your body to recognise a threat before it ever meets the real thing.',
@@ -44,7 +44,7 @@ export default function Home() {
         </div>
         <div className="relative grid gap-12 lg:grid-cols-[1.25fr_1fr] lg:items-end">
           <div>
-            <p className="tag mb-8 flex items-center gap-3"><span className="lamp animate-lamp bg-signal" /> Rec · runs on this computer · no GPU</p>
+            <p className="tag mb-8 flex items-center gap-3"><span className="lamp animate-lamp bg-signal" /> Rec · runs on this {DEVICE} · no GPU</p>
             <h1 className="headline text-[60px] leading-[0.94] sm:text-[88px] xl:text-[104px]">
               <VariableProximity label="Every slide," containerRef={hero} radius={180} falloff="gaussian"
                 fromFontVariationSettings="'wght' 560" toFontVariationSettings="'wght' 800" className="block" />
@@ -104,7 +104,7 @@ export default function Home() {
             <div>
               <p className="tag mb-3 text-signal">00 — Before you start</p>
               <h2 className="headline text-[34px] leading-none">Three things, once.</h2>
-              <p className="mt-3 text-[14px] text-mute">Everything is free and stays on this computer.</p>
+              <p className="mt-3 text-[14px] text-mute">Everything is free and stays on this {DEVICE}.</p>
             </div>
             <ol className="grid gap-px overflow-hidden rounded-[18px] border border-rule bg-rule md:grid-cols-3">
               {steps.map((s, i) => (
@@ -144,7 +144,7 @@ export default function Home() {
       {/* STATEMENT ---------------------------------------------------- */}
       <section className="mx-auto max-w-[980px] py-6">
         <ScrollReveal baseOpacity={0.12} enableBlur blurStrength={4} baseRotation={0} textClassName="headline text-[30px] leading-[1.18] sm:text-[40px]">
-          Your voice is recorded, cleaned and cloned on this machine. Slide text only leaves it if you choose a cloud writer — and you can see exactly where it goes.
+          {`Your voice is recorded, cleaned and cloned on this ${DEVICE}. Slide text only leaves it if you choose a cloud writer — and you can see exactly where it goes.`}
         </ScrollReveal>
       </section>
 

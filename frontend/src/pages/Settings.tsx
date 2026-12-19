@@ -10,7 +10,7 @@ import { api, type Settings } from '@/lib/api'
 import { useData } from '@/lib/data'
 import { Link } from '@/lib/router'
 import { useToast } from '@/lib/toast'
-import { cn } from '@/lib/utils'
+import { cn, DEVICE, PHONE } from '@/lib/utils'
 
 const PRESETS = [
   { name: 'OpenAI', url: 'https://api.openai.com/v1' },
@@ -23,7 +23,7 @@ const PRESETS = [
 ]
 
 const PROVIDERS = [
-  { value: 'local', name: 'On this computer', sub: 'Gemma 4 E2B or Qwen · private, slower', icon: Cpu },
+  { value: 'local', name: `On this ${DEVICE}`, sub: 'Gemma 4 E2B or Qwen · private, slower', icon: Cpu },
   { value: 'nim', name: 'NVIDIA NIM', sub: 'Hosted or your own container', icon: Globe },
   { value: 'openai', name: 'OpenAI-compatible', sub: 'OpenAI, Ollama, vLLM, Groq…', icon: PlugZap },
 ] as const
@@ -110,9 +110,9 @@ export default function SettingsPage() {
 
   return (
     <div className="space-y-8 pb-28">
-      <PageHeader index="04" tag="Settings" title="Settings" sub="Choose who writes the slides. Your voice is always cloned on this computer, whatever you pick here." />
+      <PageHeader index="04" tag="Settings" title="Settings" sub={`Choose who writes the slides. Your voice is always cloned on this ${DEVICE}, whatever you pick here.`} />
 
-      <Section index="A" title="Writer" desc="Writes outlines and per-slide scripts. Local keeps everything here; NIM and OpenAI-compatible endpoints are faster on slow laptops and can run much larger models.">
+      <Section index="A" title="Writer" desc={`Writes outlines and per-slide scripts. Local keeps everything here; NIM and OpenAI-compatible endpoints are faster on slow ${PHONE ? 'phones' : 'laptops'} and can run much larger models.`}>
         <div className="grid gap-3 md:grid-cols-3">
           {PROVIDERS.map(({ value, name, sub, icon: Icon }) => {
             const on = p === value
@@ -156,7 +156,7 @@ export default function SettingsPage() {
           </div>
           <div className={cn('flex gap-3 self-start rounded-[12px] p-4 text-[13px]', privateRun ? 'bg-ok-soft text-ok' : 'bg-warn-soft text-warn')}>
             {privateRun ? <Lock className="size-4 shrink-0" /> : <Globe className="size-4 shrink-0" />}
-            <span>{privateRun ? 'Slide text stays on this computer.' : <>Slide text and scripts are sent to <b>{host}</b> to be written. Voice recordings and audio never leave this computer.</>}</span>
+            <span>{privateRun ? `Slide text stays on this ${DEVICE}.` : <>Slide text and scripts are sent to <b>{host}</b> to be written. Voice recordings and audio never leave this {DEVICE}.</>}</span>
           </div>
         </div>
       </Section>
@@ -180,7 +180,7 @@ export default function SettingsPage() {
       <Section index="C" title="Exported decks" desc="How finished presentations behave.">
         <div className="grid gap-6 md:grid-cols-3 md:items-center">
           <Switch label="Add an “AI-generated narration” label" checked={s.deck.label} onChange={(e) => set((x) => ({ ...x, deck: { ...x.deck, label: e.target.checked } }))} />
-          <Switch label="Also make an MP4" checked={s.deck.video} onChange={(e) => set((x) => ({ ...x, deck: { ...x.deck, video: e.target.checked } }))} />
+          {!PHONE && <Switch label="Also make an MP4" checked={s.deck.video} onChange={(e) => set((x) => ({ ...x, deck: { ...x.deck, video: e.target.checked } }))} />}
           <div>
             <div className="label flex justify-between"><span>Silent slides last</span><span className="font-mono text-ink">{s.deck.silent_seconds} s</span></div>
             <div className="pt-2">

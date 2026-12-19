@@ -1,0 +1,7 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <!-- a slide with a signal bar and three sound bars -->
+    <path android:fillColor="#FBF9F4" android:pathData="M30,36h48a4,4 0 0 1 4,4v26a4,4 0 0 1 -4,4H30a4,4 0 0 1 -4,-4V40a4,4 0 0 1 4,-4z"/>
+    <path android:fillColor="#FF4F1F" android:pathData="M33,43h14v4H33z"/>
+    <path android:fillColor="#151311" android:pathData="M56,58h4v6h-4z M63,51h4v13h-4z M70,55h4v9h-4z"/>
+    <path android:fillColor="#FBF9F4" android:pathData="M48,72h12v4H48z"/>
+</vector>
