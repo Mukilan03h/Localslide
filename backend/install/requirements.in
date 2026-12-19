@@ -1,0 +1,29 @@
+# Chatterbox itself is installed separately (see setup) because its own list needs Git.
+torch==2.6.0
+torchaudio==2.6.0
+numpy>=1.24,<2
+librosa==0.11.0
+s3tokenizer
+transformers==5.2.0
+diffusers==0.29.0
+resemble-perth==1.0.1
+setuptools<81
+conformer==0.3.2
+safetensors==0.5.3
+spacy-pkuseg
+pykakasi==2.3.0
+fastapi
+uvicorn
+python-multipart
+httpx
+pyloudnorm
+omegaconf
+llama-cpp-python==0.3.38
+sherpa-onnx==2.0.4
+faster-whisper
+python-pptx
+imageio-ffmpeg
+pypdfium2
+num2words
+soundfile
+pywin32; sys_platform == "win32"
