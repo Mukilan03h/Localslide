@@ -391,6 +391,7 @@ if (WEB / "index.html").exists():
 
     @app.get("/{path:path}", include_in_schema=False)
     def spa(path: str):
+        if path.startswith("api/") or path == "api": raise KeyError(path)
         f = (WEB / path).resolve()
         if path and f.is_file() and WEB.resolve() in f.parents: return FileResponse(f)
         return FileResponse(WEB / "index.html", headers={"Cache-Control": "no-store"})

@@ -1,1 +1,118 @@
 @import "tailwindcss";
+@import "@fontsource-variable/bricolage-grotesque";
+@import "@fontsource/ibm-plex-mono/400.css";
+@import "@fontsource/ibm-plex-mono/500.css";
+
+/*
+  LocalSlide's look: a recording studio, not a dashboard.
+  Warm paper, black ink, one vermilion "on air" signal. Hairline rules and
+  mixing-desk mono labels. No glass, no glow, no gradients.
+*/
+@theme {
+  --font-sans: "Bricolage Grotesque Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+
+  --color-paper: #f2eee5;
+  --color-sheet: #fbf9f4;
+  --color-ink: #151311;
+  --color-ink-2: #45403a;
+  --color-mute: #8a847a;
+  --color-rule: rgb(21 19 17 / 0.11);
+  --color-rule-2: rgb(21 19 17 / 0.2);
+  --color-signal: #ff4f1f;
+  --color-signal-soft: #ffe3d8;
+  --color-ok: #1d7a55;
+  --color-ok-soft: #dcefe5;
+  --color-warn: #b87700;
+  --color-warn-soft: #f7ebcf;
+  --color-bad: #c8341c;
+  --color-tape: #e8e2d5;
+
+  --animate-rise: rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-lamp: lamp 1.6s ease-in-out infinite;
+  @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  @keyframes lamp { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+  @keyframes bar { from { transform: scaleY(0.35); } to { transform: scaleY(1); } }
+}
+
+/* AffectUI, light theme, tuned to the same palette */
+:root {
+  --aui-font: "Bricolage Grotesque Variable", ui-sans-serif, system-ui, sans-serif;
+  --aui-surface: #fbf9f4;
+  --aui-subtle: #f4f0e7;
+  --aui-border: rgb(21 19 17 / 0.11);
+  --aui-border-strong: rgb(21 19 17 / 0.3);
+  --aui-ink: #151311;
+  --aui-muted: #8a847a;
+  --aui-primary: #151311;
+  --aui-on-primary: #f2eee5;
+  --aui-focus: rgb(255 79 31 / 0.55);
+  --aui-radius-sm: 8px;
+  --aui-radius: 10px;
+  --aui-radius-lg: 14px;
+  --aui-shadow-card: none;
+  --aui-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  color-scheme: light;
+}
+
+html, body, #root { min-height: 100%; }
+body {
+  margin: 0;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-optical-sizing: auto;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+::selection { background: var(--color-signal); color: #fff; }
+* { scrollbar-width: thin; scrollbar-color: rgb(21 19 17 / 0.2) transparent; }
+:focus-visible { outline: 2px solid var(--color-signal); outline-offset: 2px; }
+
+@utility sheet {
+  @apply rounded-[14px] border border-rule bg-sheet;
+}
+@utility sheet-inset {
+  @apply rounded-[12px] border border-rule bg-paper/60;
+}
+@utility tag {
+  @apply font-mono text-[10.5px] font-medium uppercase tracking-[0.13em] text-mute;
+}
+@utility headline {
+  @apply font-sans font-[720] tracking-[-0.035em] text-ink;
+  font-variation-settings: "opsz" 96;
+}
+@utility rule-t { @apply border-t border-rule; }
+
+@utility btn {
+  @apply inline-flex h-9 select-none items-center justify-center gap-2 whitespace-nowrap rounded-full px-4 text-[13.5px] font-[560] transition
+    active:translate-y-px disabled:pointer-events-none disabled:opacity-35;
+}
+@utility btn-ink {
+  @apply btn bg-ink text-paper hover:bg-[#2a2622];
+}
+@utility btn-signal {
+  @apply btn bg-signal text-white hover:bg-[#ee4213];
+}
+@utility btn-line {
+  @apply btn border border-rule-2 bg-transparent text-ink hover:border-ink hover:bg-ink/[0.03];
+}
+@utility btn-text {
+  @apply btn px-2.5 text-ink-2 hover:bg-ink/[0.05] hover:text-ink;
+}
+@utility btn-lg { @apply h-11 px-6 text-[14.5px]; }
+@utility btn-sq { @apply h-8 w-8 rounded-full px-0; }
+
+@utility field {
+  @apply w-full rounded-[10px] border border-rule-2 bg-sheet px-3 py-2 text-[14px] text-ink outline-none transition
+    placeholder:text-mute/80 hover:border-ink/40 focus:border-ink focus:ring-4 focus:ring-signal/12;
+}
+@utility label { @apply mb-1.5 block font-mono text-[10.5px] font-medium uppercase tracking-[0.12em] text-mute; }
+@utility pill {
+  @apply inline-flex items-center gap-1.5 rounded-full border border-rule-2 px-2.5 py-[3px] font-mono text-[10.5px] font-medium uppercase tracking-[0.08em] text-ink-2;
+}
+@utility lamp { @apply inline-block size-2 shrink-0 rounded-full; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}

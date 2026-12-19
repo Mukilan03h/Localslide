@@ -28,8 +28,12 @@ def open_deck(path):
     if not len(prs.slides): raise RuntimeError("This presentation has no slides.")
     return prs
 
+DECOR = {"Footer", "Slide number", "Subtitle", "Narrator label"}   # LocalSlide's own design text, not content
+
+
 def _texts(shapes):
     for s in shapes:
+        if s.name in DECOR: continue
         if s.shape_type == 6: yield from _texts(s.shapes)
         elif s.has_text_frame and s.text_frame.text.strip(): yield s.text_frame.text.replace("\x0b", "\n").strip()
         elif getattr(s, "has_table", False) and s.has_table: yield "\n".join(" | ".join(c.text for c in r.cells) for r in s.table.rows)
@@ -49,32 +53,76 @@ def read(path):
     return out
 
 def _hex(c): return RGBColor.from_string(c)
+NAVY, INK, MUTED, ACCENT, ACCENT2, PAPER = "151311", "151311", "8A847A", "FF4F1F", "E8E2D5", "FBF9F4"
+
+
+def _rect(s, x, y, w, h, color, name, back=False):
+    from pptx.enum.shapes import MSO_SHAPE
+    r = s.shapes.add_shape(MSO_SHAPE.RECTANGLE, x, y, w, h); r.name = name
+    r.fill.solid(); r.fill.fore_color.rgb = _hex(color); r.line.fill.background(); r.shadow.inherit = False
+    if back:  # behind every other shape, so text stays on top
+        tree = s.shapes._spTree; tree.remove(r._element); tree.insert(2, r._element)
+    return r
+
+
+def _text(s, x, y, w, h, text, size, color, bold=False, name=None, align=1, font="Calibri"):
+    b = s.shapes.add_textbox(x, y, w, h)
+    if name: b.name = name
+    tf = b.text_frame; tf.word_wrap = True; q = tf.paragraphs[0]; q.alignment = align; r = q.add_run(); r.text = text
+    r.font.size, r.font.bold, r.font.name, r.font.color.rgb = Pt(size), bold, font, _hex(color)
+    return b
+
+
 def create(title, slides, path):
-    """Plain, editable 16:9 deck."""
-    prs = Presentation(); prs.slide_width, prs.slide_height = Inches(13.333), Inches(7.5)
+    """A clean, editable 16:9 deck: dark title slide, then light content slides with an accent bar,
+    styled bullets, an optional dark code panel and a footer with the slide number."""
+    prs = Presentation(); W, H = Inches(13.333), Inches(7.5); prs.slide_width, prs.slide_height = W, H
     lay = prs.slide_layouts[5]
-    def add(t, size, top, h):
-        s = prs.slides.add_slide(lay); x = s.shapes.title
-        x.left, x.top, x.width, x.height = Inches(.8), Inches(top), Inches(11.7), Inches(h)
-        x.text_frame.word_wrap = True; x.text = t; para = x.text_frame.paragraphs[0]; para.alignment = 1
-        para.font.size, para.font.bold, para.font.name, para.font.color.rgb = Pt(size), True, "Calibri", _hex("14304F"); return s
-    add(title, 44, 2.7, 1.8)
-    for d in slides:
-        s = add(d["title"], 32, .5, 1.0); code = (d.get("code") or "").strip("\n"); bl = d.get("bullets") or []
-        w = 5.4 if code else 11.7
-        tf = s.shapes.add_textbox(Inches(.8), Inches(1.8), Inches(w), Inches(5)).text_frame; tf.word_wrap = True
+
+    def head(s, t, size, x, y, w, h, color, align=1):
+        x0 = s.shapes.title; x0.left, x0.top, x0.width, x0.height = x, y, w, h
+        tf = x0.text_frame; tf.word_wrap = True; x0.text = t; para = tf.paragraphs[0]; para.alignment = align
+        para.font.size, para.font.bold, para.font.name, para.font.color.rgb = Pt(size), True, "Calibri", _hex(color)
+        from pptx.enum.text import MSO_ANCHOR
+        tf.vertical_anchor = MSO_ANCHOR.BOTTOM if size > 40 else MSO_ANCHOR.MIDDLE
+
+    # title slide
+    s = prs.slides.add_slide(lay)
+    _rect(s, 0, 0, W, H, NAVY, "Background", back=True)
+    _rect(s, Inches(.9), Inches(4.55), Inches(1.4), Inches(.09), ACCENT, "Accent")
+    _rect(s, Inches(2.3), Inches(4.55), Inches(.7), Inches(.09), ACCENT2, "Accent 2")
+    head(s, title, 48, Inches(.9), Inches(1.6), Inches(11.2), Inches(2.8), "FFFFFF")
+    _text(s, Inches(.9), Inches(4.85), Inches(11), Inches(.5), "Narrated lecture", 18, "A9AECB", name="Subtitle")
+
+    n = len(slides) + 1
+    for k, d in enumerate(slides, 2):
+        s = prs.slides.add_slide(lay); code = (d.get("code") or "").strip("\n"); bl = [b for b in (d.get("bullets") or []) if str(b).strip()]
+        _rect(s, 0, 0, Inches(.14), H, ACCENT, "Accent bar")
+        head(s, d["title"], 34, Inches(.8), Inches(.45), Inches(11.7), Inches(1.0), INK)
+        _rect(s, Inches(.82), Inches(1.5), Inches(.9), Inches(.05), ACCENT2, "Divider")
+        w = 5.6 if code else 11.4
+        size = 24 if len(bl) <= 3 and not code else 21
+        tf = s.shapes.add_textbox(Inches(.8), Inches(1.95), Inches(w), Inches(4.6)).text_frame; tf.word_wrap = True
         for i, b in enumerate(bl):
             q = tf.paragraphs[0] if i == 0 else tf.add_paragraph(); r = q.add_run(); r.text = b
-            r.font.size, r.font.name, r.font.color.rgb = Pt(22), "Calibri", _hex("262626"); q.space_after = Pt(12)
-            pp = q._p.get_or_add_pPr(); pp.set("marL", "285750"); pp.set("indent", "-285750")
-            etree.SubElement(pp, qn("a:buFont")).set("typeface", "Arial"); etree.SubElement(pp, qn("a:buChar")).set("char", "\u2022")
+            r.font.size, r.font.name, r.font.color.rgb = Pt(size), "Calibri", _hex("2B3045"); q.space_after = Pt(16); q.line_spacing = 1.1
+            pp = q._p.get_or_add_pPr(); pp.set("marL", "342900"); pp.set("indent", "-342900")
+            etree.SubElement(pp, qn("a:buClr")).append(etree.fromstring(f'<a:srgbClr xmlns:a="{NS["a"]}" val="{ACCENT}"/>'))
+            etree.SubElement(pp, qn("a:buFont")).set("typeface", "Arial"); etree.SubElement(pp, qn("a:buChar")).set("char", "\u25A0")
+            pp.find(qn("a:buClr")).addnext(etree.fromstring(f'<a:buSzPct xmlns:a="{NS["a"]}" val="60000"/>'))
         if code:
-            lines = code.split("\n"); size = max(11, min(18, int(340 / max(len(lines), 1)), int(620 / max(map(len, lines)))))
-            b = s.shapes.add_textbox(Inches(6.6), Inches(1.8), Inches(5.9), Inches(max(1, min(5, len(lines) * size * 1.25 / 72 + .4))))
-            b.fill.solid(); b.fill.fore_color.rgb = _hex("F1F4F8"); t = b.text_frame; t.word_wrap = False
+            lines = code.split("\n"); cs = max(11, min(17, int(330 / max(len(lines), 1)), int(600 / max(map(len, lines)))))
+            hh = Inches(max(1.2, min(4.9, len(lines) * cs * 1.3 / 72 + .55)))
+            panel = _rect(s, Inches(6.75), Inches(1.95), Inches(5.85), hh, NAVY, "Code panel")
+            for i, c in enumerate(("FF5F57", "FEBC2E", "28C840")):
+                dot = s.shapes.add_shape(9, Inches(6.95 + i * .22), Inches(2.1), Inches(.12), Inches(.12)); dot.name = "Code dot"
+                dot.fill.solid(); dot.fill.fore_color.rgb = _hex(c); dot.line.fill.background()
+            b = s.shapes.add_textbox(Inches(6.9), Inches(2.35), Inches(5.6), hh - Inches(.45)); b.name = "Code"; t = b.text_frame; t.word_wrap = False
             for i, l in enumerate(lines):
                 q = t.paragraphs[0] if i == 0 else t.add_paragraph(); r = q.add_run(); r.text = l
-                r.font.size, r.font.name, r.font.color.rgb = Pt(size), "Consolas", _hex("14304F")
+                r.font.size, r.font.name, r.font.color.rgb = Pt(cs), "Consolas", _hex("E6E8F5")
+        _text(s, Inches(.8), H - Inches(.55), Inches(8), Inches(.35), title, 10, MUTED, name="Footer")
+        _text(s, W - Inches(1.6), H - Inches(.55), Inches(.9), Inches(.35), f"{k} / {n}", 10, MUTED, name="Slide number", align=3)
     prs.core_properties.title = title; prs.save(str(path))
 
 def _icon():

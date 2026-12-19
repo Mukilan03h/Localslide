@@ -6,6 +6,6 @@ __pycache__/
 *.pyc
 .pytest_cache/
 frontend/node_modules/
-frontend/dist/
+# frontend/dist is committed so the app runs without Node
 *.log
 .DS_Store
